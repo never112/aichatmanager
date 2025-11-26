@@ -1,0 +1,26 @@
+server:
+  port: 8080
+  mode: debug
+
+database:
+  host: localhost
+  port: 3306
+  username: root
+  password: ""
+  database: aichatmgnt
+  charset: utf8mb4
+  parse_time: true
+  loc: Local
+
+jwt:
+  secret: aichatmgnt-secret-key
+  expire_hours: 24
+
+cors:
+  allow_origins: ["*"]
+  allow_methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"]
+  allow_headers: ["Origin", "Content-Type", "Authorization"]
+
+upload:
+  max_size: 10485760
+  path: ./uploads
