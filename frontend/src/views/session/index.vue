@@ -7,13 +7,17 @@
           <el-button type="primary" @click="createSession">新建会话</el-button>
         </div>
       </template>
-      <el-table :data="sessions" style="width: 100%">
+      <el-table :data="sessions" v-loading="loading" style="width: 100%">
         <el-table-column prop="id" label="ID" width="80" />
         <el-table-column prop="title" label="会话标题" />
-        <el-table-column prop="robotName" label="聊天机器人" />
-        <el-table-column prop="createdAt" label="创建时间" width="180">
+        <el-table-column label="聊天机器人">
           <template #default="{ row }">
-            {{ formatDate(row.createdAt) }}
+            {{ row.chatbot?.name || '未知机器人' }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="created_at" label="创建时间" width="180">
+          <template #default="{ row }">
+            {{ formatDate(row.created_at) }}
           </template>
         </el-table-column>
         <el-table-column prop="status" label="状态" width="100">
@@ -34,6 +38,19 @@
           </template>
         </el-table-column>
       </el-table>
+
+      <!-- 分页 -->
+      <div class="pagination-container" v-if="total > 0">
+        <el-pagination
+          v-model:current-page="currentPage"
+          v-model:page-size="pageSize"
+          :page-sizes="[10, 20, 50, 100]"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
+      </div>
     </el-card>
   </div>
 </template>
@@ -41,6 +58,8 @@
 <script>
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { useStore } from 'vuex'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { format } from 'date-fns'
 import { zhCN } from 'date-fns/locale'
 
@@ -48,11 +67,55 @@ export default {
   name: 'Sessions',
   setup() {
     const router = useRouter()
+    const store = useStore()
     const sessions = ref([])
+    const loading = ref(false)
+    const total = ref(0)
+    const currentPage = ref(1)
+    const pageSize = ref(10)
 
-    const createSession = () => {
-      // TODO: 实现创建会话的逻辑
-      console.log('创建新会话')
+    const loadSessions = async () => {
+      loading.value = true
+      try {
+        const response = await store.dispatch('session/getUserSessions', {
+          page: currentPage.value,
+          page_size: pageSize.value
+        })
+        sessions.value = response.data || []
+        total.value = response.total || 0
+      } catch (error) {
+        ElMessage.error('获取会话列表失败')
+        console.error('获取会话列表失败:', error)
+      } finally {
+        loading.value = false
+      }
+    }
+
+    const createSession = async () => {
+      try {
+        // 先获取可用的聊天机器人
+        const chatbotsResponse = await store.dispatch('chatbot/getActiveChatbots')
+        if (chatbotsResponse.data.data.length === 0) {
+          ElMessage.warning('没有可用的聊天机器人')
+          return
+        }
+
+        // 使用第一个机器人创建会话
+        const chatbot = chatbotsResponse.data.data[0]
+        const user = store.getters['auth/user']
+
+        const response = await store.dispatch('session/createSession', {
+          title: '新的对话',
+          chatbot_id: chatbot.id,
+          user_id: user.id
+        })
+
+        ElMessage.success('会话创建成功')
+        await loadSessions() // 重新加载列表
+      } catch (error) {
+        ElMessage.error('创建会话失败')
+        console.error('创建会话失败:', error)
+      }
     }
 
     const enterChat = (session) => {
@@ -61,10 +124,24 @@ export default {
 
     const deleteSession = async (session) => {
       try {
-        // TODO: 实现删除会话的API调用
-        console.log('删除会话', session.id)
+        await ElMessageBox.confirm(
+          `确定要删除会话 "${session.title}" 吗？此操作不可恢复。`,
+          '确认删除',
+          {
+            confirmButtonText: '删除',
+            cancelButtonText: '取消',
+            type: 'warning',
+          }
+        )
+
+        await store.dispatch('session/deleteSession', session.id)
+        ElMessage.success('会话删除成功')
+        await loadSessions() // 重新加载列表
       } catch (error) {
-        console.error('删除会话失败:', error)
+        if (error !== 'cancel') {
+          ElMessage.error('删除会话失败')
+          console.error('删除会话失败:', error)
+        }
       }
     }
 
@@ -72,25 +149,33 @@ export default {
       return format(new Date(date), 'yyyy-MM-dd HH:mm:ss', { locale: zhCN })
     }
 
+    const handleSizeChange = (newSize) => {
+      pageSize.value = newSize
+      currentPage.value = 1
+      loadSessions()
+    }
+
+    const handleCurrentChange = (newPage) => {
+      currentPage.value = newPage
+      loadSessions()
+    }
+
     onMounted(() => {
-      // TODO: 获取会话列表数据
-      sessions.value = [
-        {
-          id: 1,
-          title: '测试会话',
-          robotName: '测试机器人',
-          createdAt: new Date(),
-          status: 'active'
-        }
-      ]
+      loadSessions()
     })
 
     return {
       sessions,
+      loading,
+      total,
+      currentPage,
+      pageSize,
       createSession,
       enterChat,
       deleteSession,
-      formatDate
+      formatDate,
+      handleSizeChange,
+      handleCurrentChange
     }
   }
 }
@@ -105,5 +190,11 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+
+.pagination-container {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
 }
 </style>

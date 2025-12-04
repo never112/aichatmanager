@@ -158,9 +158,10 @@ export default {
           page: 1,
           page_size: 50
         })
-        sessions.value = response.data.data
+        sessions.value = response.data.data || []
       } catch (error) {
         ElMessage.error('获取会话列表失败')
+        console.error('获取会话列表失败:', error)
       }
     }
 
@@ -172,11 +173,16 @@ export default {
 
     const loadMessages = async (sessionId) => {
       try {
-        const response = await store.dispatch('message/getSessionMessages', sessionId)
-        messages.value = response.data.data
+        const response = await store.dispatch('message/getSessionMessages', {
+          page: 1,
+          page_size: 50,
+          session_id: sessionId
+        })
+        messages.value = response.data.data || []
         scrollToBottom()
       } catch (error) {
         ElMessage.error('获取消息列表失败')
+        console.error('获取消息列表失败:', error)
       }
     }
 

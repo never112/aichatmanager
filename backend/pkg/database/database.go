@@ -43,6 +43,12 @@ func InitDB(cfg config.DatabaseConfig) (*gorm.DB, error) {
 		return nil, fmt.Errorf("failed to migrate database: %v", err)
 	}
 
+	// 初始化基础数据
+	if err := SeedData(db); err != nil {
+		log.Printf("Warning: Failed to seed initial data: %v", err)
+		// 不返回错误，允许程序继续运行，只是没有初始化数据
+	}
+
 	log.Println("Database connection established successfully")
 	return db, nil
 }

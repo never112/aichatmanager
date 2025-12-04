@@ -34,16 +34,16 @@ const actions = {
   // 获取会话列表
   async getSessions({ commit }, params) {
     const response = await getSessions(params)
-    commit('SET_SESSIONS', response.data.data)
-    commit('SET_TOTAL', response.data.total)
+    commit('SET_SESSIONS', response.data)
+    commit('SET_TOTAL', response.total)
     return response
   },
 
   // 获取用户会话列表
   async getUserSessions({ commit }, params) {
-    const response = await getSessions('/my', params)
-    commit('SET_SESSIONS', response.data.data)
-    commit('SET_TOTAL', response.data.total)
+    const response = await getSessions('/sessions', params)
+    commit('SET_SESSIONS', response.data)
+    commit('SET_TOTAL', response.total)
     return response
   },
 

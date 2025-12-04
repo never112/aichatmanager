@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git add:*)",
+      "Bash(go mod tidy:*)",
+      "Bash(go build:*)",
+      "Bash(timeout:*)",
+      "Bash(npm install:*)",
+      "Bash(curl:*)",
+      "Bash(kill:*)",
+      "Bash(go run:*)",
+      "Bash(xargs cat:*)",
+      "Bash(npm run serve)",
+      "Bash(find:*)",
+      "Bash(./main:*)",
+      "Bash(lsof:*)",
+      "Bash(xargs:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

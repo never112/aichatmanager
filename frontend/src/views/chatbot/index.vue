@@ -195,8 +195,10 @@ export default {
           ...searchForm
         }
         const response = await store.dispatch('chatbot/getChatbots', params)
-        chatbots.value = response.data.data
-        pagination.total = response.data.total
+        chatbots.value = response.data
+        pagination.total = response.total
+        console.log(chatbots.value)
+        console.log(pagination.total)
       } catch (error) {
         ElMessage.error('获取机器人列表失败')
       }

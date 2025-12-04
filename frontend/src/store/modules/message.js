@@ -41,9 +41,9 @@ const actions = {
   },
 
   // 获取会话消息
-  async getSessionMessages({ commit }, sessionId) {
-    const response = await getMessages({ session_id: sessionId })
-    commit('SET_CURRENT_MESSAGES', response.data.data)
+  async getSessionMessages({ commit }, params) {
+    const response = await getMessages(params)
+    commit('SET_CURRENT_MESSAGES', response.data.data || [])
     return response
   },
 

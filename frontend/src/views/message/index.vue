@@ -71,11 +71,13 @@
 <script>
 import { ref, onMounted } from 'vue'
 import { format } from 'date-fns'
+import { useStore } from 'vuex'
 import { zhCN } from 'date-fns/locale'
 
 export default {
   name: 'Messages',
   setup() {
+    const store = useStore()
     const messages = ref([])
     const filters = ref({
       robotId: '',
@@ -91,16 +93,58 @@ export default {
       try {
         // TODO: 实现获取聊天记录的API调用
         console.log('加载聊天记录', filters.value, pagination.value)
-        messages.value = [
-          {
-            id: 1,
-            robotName: '测试机器人',
-            userMessage: '你好',
-            botResponse: '您好！有什么可以帮助您的吗？',
-            createdAt: new Date(),
-            read: false
-          }
-        ]
+        const params = {
+          page: pagination.page,
+          page_size: pagination.pageSize,
+        }
+       
+        
+         messages.value = [
+           {
+             id: 1,
+             robotName: '测试机器人',
+             userMessage: '你好',
+             botResponse: '您好！有什么可以帮助您的吗？',
+             createdAt: new Date(),
+             read: false
+           },
+           {
+             id: 1,
+             robotName: '客服机器人',
+             userMessage: '你好',
+             botResponse: '您好！有什么可以帮助您的吗？',
+             createdAt: new Date(),
+             read: false
+           },
+           {
+             id: 1,
+             robotName: '业务咨询机器人',
+             userMessage: '你好',
+             botResponse: '您好！对那个业务感兴趣',
+             createdAt: new Date(),
+             read: false
+           },
+           {
+             id: 1,
+             robotName: '推广机器人',
+             userMessage: '你好',
+             botResponse: '您好！您想推广的是哪个产品',
+             createdAt: new Date(),
+             read: false
+           },{
+             id: 1,
+             robotName: '运维机器人人',
+             userMessage: '你好',
+             botResponse: '您好！请说出异常问题？',
+             createdAt: new Date(),
+             read: false
+           }
+
+          ]
+
+
+
+        // ]
         pagination.value.total = 1
       } catch (error) {
         console.error('加载聊天记录失败:', error)
